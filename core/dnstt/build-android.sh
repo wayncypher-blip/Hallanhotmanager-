@@ -24,7 +24,7 @@ build_one() {
   mkdir -p "$(dirname "$out")"
   (
     cd "$src"
-    if [[ "$abi" == "armeabi-v7a" ]]; then
+    if [[ "$abi" == "armeabi-v7a" || "$abi" == "x86_64" ]]; then
       local cc="$ndk/toolchains/llvm/prebuilt/$host_tag/bin/$clang"
       [[ -x "$cc" ]] || { echo "NDK clang not found: $cc" >&2; exit 1; }
       GOTOOLCHAIN=auto GOOS=android GOARCH="$goarch" GOARM="$goarm" CGO_ENABLED=1 CC="$cc" \
@@ -42,7 +42,7 @@ for abi in "${@:-arm64-v8a armeabi-v7a x86_64}"; do
   case "$abi" in
     arm64-v8a) build_one arm64-v8a arm64 "" "" ;;
     armeabi-v7a) build_one armeabi-v7a arm 7 armv7a-linux-androideabi24-clang ;;
-    x86_64) build_one x86_64 amd64 "" "" ;;
+    x86_64) build_one x86_64 amd64 "" x86_64-linux-android24-clang ;;
     *) echo "Unsupported ABI: $abi" >&2; exit 2 ;;
   esac
 done
