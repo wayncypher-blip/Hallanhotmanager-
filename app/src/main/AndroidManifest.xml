@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
-    <uses-sdk tools:overrideLibrary="libv2ray,go.Seq,com.github.2dust.androidlibxraylite,com.v2ray.ang,io.nekohasekai.libcore"/>
+    <uses-sdk tools:overrideLibrary="libv2ray,go.Seq,go.libv2ray.gojni,com.github.2dust.androidlibxraylite,com.v2ray.ang,io.nekohasekai.libcore"/>
     <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.front" android:required="false"/>

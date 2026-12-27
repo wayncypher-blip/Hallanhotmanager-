@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.hallan.hotmanager"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 35
         versionCode = 26
         versionName = "7.0"

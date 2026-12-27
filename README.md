@@ -12,7 +12,7 @@ This project includes a ready-to-run GitHub Actions workflow at `.github/workflo
 ## Build Locally (Android Studio)
 1. Open this folder in Android Studio (compatible with AGP 8.7.3 & Gradle 8.9). Let it sync: it downloads Gradle 8.9, the NDK (`26.1.10909125`), CMake `3.22.1`, Media3, ML Kit, and archive/network libraries.
 2. If Android Studio asks, install **NDK (Side by side)** (`26.1.10909125`) and **CMake 3.22.1** from SDK Manager -> SDK Tools.
-3. Run on a device (Android 6.0+, API 23 through Android 15). On first launch grant **All files access** and notifications.
+3. Run on a device (Android 7.0+, API 24 through Android 15). On first launch grant **All files access** and notifications.
 
 ## Release APK (Local)
 Build -> Generate Signed App Bundle / APK, or copy `keystore.properties.example` to `keystore.properties` (or set `HALLAN_STORE_FILE`, `HALLAN_STORE_PASS`, `HALLAN_KEY_ALIAS`, `HALLAN_KEY_PASS`) and run `gradle assembleRelease`.
@@ -62,7 +62,7 @@ Home > **MWC SHARE**, or select files > More > **Send with MWC SHARE**. Tap **Se
 Home > **Cloud** > **Add**: connect to an **FTP, FTPS or SFTP** server (address, user, password), or **sign in to Google Drive inside the app**. Browse, open, copy to the phone, upload, new folder, rename and delete.
 Google Drive in-app sign-in needs a Google Cloud OAuth client (type Android) for package `com.hallan.hotmanager` and your signing SHA-1, with the Drive API enabled. SFTP does not check the server's identity.
 
-## v7.0 - Hallan Hot Manager V7.0 (Android 6–15, MWCvpn & MWCbroWser)
+## v7.0 - Hallan Hot Manager V7.0 (Android 7–15, MWCvpn & MWCbroWser)
 - **MWeditor Home Tile & Studio Hub (`MwEditorActivity.kt`)**: Added **MWeditor** directly on the home screen, plus shortcuts inside Image Viewer, Video Player, and File List.
 - **Full-Featured Video Editor (`VideoEditorActivity.kt`)**: Powered by Media3 `ExoPlayer` + `Transformer` + `media3-effect` (`1.4.1`). Includes visual filmstrip trim/cut with loop playback, 12 GPU shader filters (`Vivid`, `B&W`, `Invert`, `Warm`, `Cool`, `Vintage`, `Sepia`, `Cinema`, `Emerald`, `HyperHue`, `Fade`), Brightness/Contrast/Saturation/Hue adjustments, `0.25x-4x` speed control with synced pitch-preserved audio, rotate & flip, aspect framing (`16:9`, `9:16`, `1:1`, `4:5`), permanent text watermark overlays, mute audio, mix background music track, append/merge clip, extract audio (`.m4a`), capture frame snapshot (`.png`), and export in Original / 1080p / 720p / 480p.
 - **Full-Featured Photo Editor (`PhotoEditorActivity.kt`)**: 14 color filters with strength slider, Brightness/Contrast/Saturation/Exposure/Warmth/Vignette/Blur sliders, Rotate/Flip/Straighten/Crop, aspect blur frames (`1:1`, `9:16`, `4:5`, `16:9`) + solid border thickness, normal & neon brush drawing, draggable/pinchable/rotatable text & sticker overlays, Undo/Redo history, hold-to-compare Before/After, and JPEG/PNG/WEBP export.
