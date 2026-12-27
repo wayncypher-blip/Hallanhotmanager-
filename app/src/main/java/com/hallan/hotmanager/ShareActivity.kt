@@ -402,7 +402,7 @@ class ShareActivity : BaseActivity() {
                 if (ph == null) { fail("Could not reach the other phone"); return@Thread }
                 started = true
                 val finalHello = ph
-                ui.post { Mwc.setPeer(Peer(host, link.port, link.token, finalHello.name.ifBlank { link.name ?: "Phone" }, finalHello.avatar)) }
+                ui.post { Mwc.connectPeer(Peer(host, link.port, link.token, finalHello.name.ifBlank { link.name ?: "Phone" }, finalHello.avatar)) }
             }.start()
         }
         if (link.ssid != null) WifiLink.join(this, link.ssid, link.pass ?: "", { proceed() }, fail) else proceed()

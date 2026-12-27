@@ -164,7 +164,7 @@ object Mwc {
         return running.sumOf { it.done } to running.sumOf { it.total.coerceAtLeast(1L) }
     }
 
-    fun setPeer(p: Peer) {
+    fun connectPeer(p: Peer) {
         peer = p
         main.post { xfers.filter { !it.incoming && it.state == 2 }.forEach { resume(it) } }
         changed()

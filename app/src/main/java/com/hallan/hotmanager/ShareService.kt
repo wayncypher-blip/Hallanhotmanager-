@@ -50,7 +50,7 @@ object ShareHub {
         s.allowReceive = U.prefs(app).getBoolean("share_recv", true)
         s.deviceName = Mwc.deviceName(app)
         s.avatarIndex = Mwc.avatarIndex(app)
-        s.onHello = { Mwc.setPeer(it) }
+        s.onHello = { Mwc.connectPeer(it) }
         s.onProgress = { id, name, done, total, fin, ok -> Mwc.incoming(id, name, done, total, fin, ok) }
         val port = try { s.start() } catch (e: IOException) { return false }
         server = s; this.port = port; url = "http://$ip:$port/${s.token}"

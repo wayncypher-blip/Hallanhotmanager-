@@ -48,7 +48,7 @@ class CropView(c: Context) : View(c) {
         if (img.isEmpty) return
         val w = img.width(); val h = img.height()
         box.set(img.left + w * 0.06f, img.top + h * 0.06f, img.right - w * 0.06f, img.bottom - h * 0.06f)
-        if (ratio > 0f) setRatio(ratio) else notifyDims()
+        if (ratio > 0f) applyRatio(ratio) else notifyDims()
         invalidate()
     }
 
@@ -62,10 +62,10 @@ class CropView(c: Context) : View(c) {
         box.set(img.left + w * 0.06f, img.top + h * 0.06f, img.right - w * 0.06f, img.bottom - h * 0.06f)
         val effMin = minOf(minSide, w * 0.5f, h * 0.5f)
         if (box.width() < effMin || box.height() < effMin) box.set(img)
-        if (ratio > 0f) setRatio(ratio) else notifyDims()
+        if (ratio > 0f) applyRatio(ratio) else notifyDims()
     }
 
-    fun setRatio(r: Float) {
+    fun applyRatio(r: Float) {
         ratio = r
         if (r > 0f && !img.isEmpty && img.width() > 0f && img.height() > 0f) {
             val cx = box.centerX(); val cy = box.centerY()
@@ -250,7 +250,7 @@ class CropActivity : BaseActivity() {
             val chip = U.text(this, name, 13f).apply {
                 typeface = Fonts.face(Typeface.BOLD); gravity = Gravity.CENTER
                 setPadding(U.dp(context, 15), U.dp(context, 8), U.dp(context, 15), U.dp(context, 8))
-                setOnClickListener { cv.setRatio(r); style(i) }
+                setOnClickListener { cv.applyRatio(r); style(i) }
             }
             chips.add(chip)
             row.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = U.dp(this@CropActivity, 6) })
