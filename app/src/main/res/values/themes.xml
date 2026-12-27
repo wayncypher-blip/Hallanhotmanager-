@@ -1,0 +1,8 @@
+<resources>
+    <style name="HallanTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#FF5A1F</item>
+        <item name="android:colorAccent">#FF5A1F</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Hallan Hot Manager</string>
+    <string name="shortcut_search">بحث عن الملفات</string>
+    <string name="shortcut_dual_pane">شاشة مزدوجة</string>
+    <string name="shortcut_share">مشاركة MWC</string>
+    <string name="shortcut_vault">خزنة BABY BOX</string>
+    <string name="action_copy">نسخ</string>
+    <string name="action_move">نقل</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_rename">إعادة تسمية</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_settings">الإعدادات</string>
+    <string name="action_search">بحث</string>
+    <string name="empty_folder">لا توجد ملفات هنا بعد</string>
+    <string name="vault_encrypted">تخزين مشفر AES-256-GCM</string>
+</resources>

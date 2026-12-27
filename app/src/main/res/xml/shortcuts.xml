@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.hallan.hotmanager"
+            android:targetClass="com.hallan.hotmanager.SearchActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="dual_pane"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_dual_pane">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.hallan.hotmanager"
+            android:targetClass="com.hallan.hotmanager.DualPaneActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="share"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_share">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.hallan.hotmanager"
+            android:targetClass="com.hallan.hotmanager.ShareActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="vault"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_vault">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.hallan.hotmanager"
+            android:targetClass="com.hallan.hotmanager.VaultActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="applock"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_applock">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.hallan.hotmanager"
+            android:targetClass="com.hallan.hotmanager.AppLockActivity" />
+    </shortcut>
+</shortcuts>

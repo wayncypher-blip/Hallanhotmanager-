@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Hallan Hot Manager</string>
+    <!-- Google's official AdMob TEST app id. Replace with your own (ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY) before release. -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="shortcut_search">Search Files</string>
+    <string name="shortcut_dual_pane">Dual-Pane</string>
+    <string name="shortcut_share">MWC Share</string>
+    <string name="shortcut_vault">BABY BOX Vault</string>
+    <string name="shortcut_applock">APPLock</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_move">Move</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_share">Share</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_search">Search</string>
+    <string name="empty_folder">Nothing here yet</string>
+    <string name="vault_encrypted">AES-256-GCM Encrypted Storage</string>
+    <string name="applock_accessibility_desc">Allows Hallan APPLock to detect locked apps immediately when opened and show the lock screen.</string>
+</resources>

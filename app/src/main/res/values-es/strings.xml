@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Hallan Hot Manager</string>
+    <string name="shortcut_search">Buscar archivos</string>
+    <string name="shortcut_dual_pane">Doble panel</string>
+    <string name="shortcut_share">Compartir MWC</string>
+    <string name="shortcut_vault">Bóveda BABY BOX</string>
+    <string name="action_copy">Copiar</string>
+    <string name="action_move">Mover</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_rename">Renombrar</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="action_search">Buscar</string>
+    <string name="empty_folder">Nada aquí todavía</string>
+    <string name="vault_encrypted">Almacenamiento cifrado AES-256-GCM</string>
+</resources>
