@@ -39,6 +39,7 @@ import kotlin.math.sin
  * in the background while displaying real smoothly-interpolated 0%–100% progress.
  */
 class SplashActivity : Activity() {
+    private val context: Context get() = this
     private val ui = Handler(Looper.getMainLooper())
     private lateinit var pctText: TextView
     private lateinit var statusText: TextView

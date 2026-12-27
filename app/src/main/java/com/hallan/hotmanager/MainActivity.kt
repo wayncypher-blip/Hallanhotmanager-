@@ -458,26 +458,26 @@ class MainActivity : BaseActivity() {
 
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(U.dp(this, 12), U.dp(this, 10), U.dp(this, 12), U.dp(this, 10))
+            setPadding(U.dp(context, 12), U.dp(context, 10), U.dp(context, 12), U.dp(context, 10))
         }
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val textCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        textCol.addView(U.eyebrow(this, "CREATIVE MEDIA SUITE", 0xFFD8CCFF.toInt()).apply { textSize = 9f })
-        textCol.addView(U.text(this, "MWeditor Studio", 14.5f, Color.WHITE).apply {
-            typeface = Fonts.face(Typeface.BOLD); letterSpacing = -0.02f; setPadding(0, U.dp(this, 1), 0, 0)
+        textCol.addView(U.eyebrow(context, "CREATIVE MEDIA SUITE", 0xFFD8CCFF.toInt()).apply { textSize = 9f })
+        textCol.addView(U.text(context, "MWeditor Studio", 14.5f, Color.WHITE).apply {
+            typeface = Fonts.face(Typeface.BOLD); letterSpacing = -0.02f; setPadding(0, U.dp(context, 1), 0, 0)
         })
-        textCol.addView(U.text(this, "Video Editor, Pro Photo Retouch, Collage & PDF Scan", 11f, 0xCCEDE9FE.toInt()).apply {
-            setPadding(0, U.dp(this, 1), 0, 0)
+        textCol.addView(U.text(context, "Video Editor, Pro Photo Retouch, Collage & PDF Scan", 11f, 0xCCEDE9FE.toInt()).apply {
+            setPadding(0, U.dp(context, 1), 0, 0)
         })
         top.addView(textCol, LinearLayout.LayoutParams(0, -2, 1f))
-        val wandTile = U.iconTile(this, "wand", 0xFF7C4DFF.toInt(), 32, 10)
+        val wandTile = U.iconTile(context, "wand", 0xFF7C4DFF.toInt(), 32, 10)
         Anim.floatY(wandTile, 2.5f, 2400)
-        top.addView(wandTile, LinearLayout.LayoutParams(U.dp(this, 32), U.dp(this, 32)).apply {
+        top.addView(wandTile, LinearLayout.LayoutParams(U.dp(context, 32), U.dp(context, 32)).apply {
             leftMargin = U.dp(this@MainActivity, 8)
         })
         body.addView(top)
 
-        val pills = LinearLayout(this).apply { setPadding(0, U.dp(this, 7), 0, 0) }
+        val pills = LinearLayout(this).apply { setPadding(0, U.dp(context, 7), 0, 0) }
         fun quickPill(icon: String, text: String) = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             background = GradientDrawable().apply { cornerRadius = U.dp(context, 9).toFloat(); setColor(0x28FFFFFF) }

@@ -441,11 +441,11 @@ class VideoActivity : BaseActivity() {
             setOnClickListener { if (player.isPlaying) player.pause() else player.play() }
             Anim.press(this, 0.9f)
         }
-        val btnSz = U.dp(this, 44)
-        val gap = U.dp(this, 4)
+        val btnSz = U.dp(context, 44)
+        val gap = U.dp(context, 4)
         dock.addView(circleBtn("prev", "Previous video") { player.seekToPreviousMediaItem() }, LinearLayout.LayoutParams(btnSz, btnSz).apply { setMargins(gap, 0, gap, 0) })
         dock.addView(circleBtn("back10", "Rewind 10s", "10") { seekBy(-10_000, quiet = false) }, LinearLayout.LayoutParams(btnSz, btnSz).apply { setMargins(gap, 0, gap, 0) })
-        dock.addView(playPill, LinearLayout.LayoutParams(U.dp(this, 48), U.dp(this, 48)).apply { setMargins(U.dp(this, 6), 0, U.dp(this, 6), 0) })
+        dock.addView(playPill, LinearLayout.LayoutParams(U.dp(context, 48), U.dp(context, 48)).apply { setMargins(U.dp(context, 6), 0, U.dp(context, 6), 0) })
         dock.addView(circleBtn("fwd10", "Forward 10s", "10") { seekBy(10_000, quiet = false) }, LinearLayout.LayoutParams(btnSz, btnSz).apply { setMargins(gap, 0, gap, 0) })
         dock.addView(circleBtn("next", "Next video") { player.seekToNextMediaItem() }, LinearLayout.LayoutParams(btnSz, btnSz).apply { setMargins(gap, 0, gap, 0) })
 
