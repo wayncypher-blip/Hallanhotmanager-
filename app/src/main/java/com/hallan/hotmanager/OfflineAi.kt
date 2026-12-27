@@ -2,6 +2,8 @@ package com.hallan.hotmanager
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
@@ -10,6 +12,10 @@ import com.google.mlkit.vision.segmentation.selfie.SelfieSegmenterOptions
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.nio.ByteBuffer
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -21,69 +27,112 @@ import kotlin.math.min
  */
 object OfflineAi {
 
+    class PersonSegmenter : AutoCloseable {
+        private val segmenter = Segmentation.getClient(
+            SelfieSegmenterOptions.Builder()
+                .setDetectorMode(SelfieSegmenterOptions.SINGLE_IMAGE_MODE)
+                .enableRawSizeMask()
+                .build()
+        )
+
+        fun segmentMask(src: Bitmap): Bitmap? {
+            val result = AtomicReference<Bitmap?>()
+            val abandoned = AtomicBoolean(false)
+            val done = CountDownLatch(1)
+            try {
+                segmenter.process(InputImage.fromBitmap(src, 0))
+                    .addOnSuccessListener { mask ->
+                        val out = runCatching {
+                            val mw = mask.width
+                            val mh = mask.height
+                            val buf = mask.buffer
+                            buf.rewind()
+                            val conf = FloatArray(mw * mh)
+                            for (i in conf.indices) conf[i] = buf.float
+
+                            Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ALPHA_8).also { bitmap ->
+                                val row = IntArray(src.width)
+                                for (y in 0 until src.height) {
+                                    val fy = y.toFloat() / max(1, src.height - 1) * (mh - 1)
+                                    val y0 = fy.toInt().coerceIn(0, mh - 1)
+                                    val y1 = min(y0 + 1, mh - 1)
+                                    val wy = fy - y0
+                                    for (x in 0 until src.width) {
+                                        val fx = x.toFloat() / max(1, src.width - 1) * (mw - 1)
+                                        val x0 = fx.toInt().coerceIn(0, mw - 1)
+                                        val x1 = min(x0 + 1, mw - 1)
+                                        val wx = fx - x0
+                                        val top = conf[y0 * mw + x0] * (1f - wx) + conf[y0 * mw + x1] * wx
+                                        val bottom = conf[y1 * mw + x0] * (1f - wx) + conf[y1 * mw + x1] * wx
+                                        val c = top * (1f - wy) + bottom * wy
+                                        val a = ((c - 0.30f) / 0.42f).coerceIn(0f, 1f)
+                                        val smooth = a * a * (3f - 2f * a)
+                                        row[x] = (smooth * 255f).toInt().coerceIn(0, 255) shl 24
+                                    }
+                                    bitmap.setPixels(row, 0, src.width, 0, y, src.width, 1)
+                                }
+                            }
+                        }.getOrNull()
+                        if (abandoned.get()) out?.recycle() else result.set(out)
+                        done.countDown()
+                    }
+                    .addOnFailureListener {
+                        done.countDown()
+                    }
+                if (!done.await(30, TimeUnit.SECONDS)) {
+                    abandoned.set(true)
+                    result.getAndSet(null)?.recycle()
+                    return null
+                }
+                return result.getAndSet(null)
+            } catch (_: Exception) {
+                abandoned.set(true)
+                return null
+            }
+        }
+
+        override fun close() = segmenter.close()
+    }
+
+    fun newPersonSegmenter(): PersonSegmenter = PersonSegmenter()
+
+    fun segmentPersonMask(src: Bitmap, onDone: (Bitmap?) -> Unit) {
+        Thread {
+            val mask = runCatching { newPersonSegmenter().use { it.segmentMask(src) } }.getOrNull()
+            onDone(mask)
+        }.start()
+    }
+
     /**
      * Generates a soft-feathered foreground cutout Bitmap (transparent background) using
      * ML Kit Selfie / Person Segmentation running completely offline on-device.
      */
     fun segmentPersonCutout(src: Bitmap, onDone: (Bitmap?) -> Unit) {
-        runCatching {
-            val opts = SelfieSegmenterOptions.Builder()
-                .setDetectorMode(SelfieSegmenterOptions.SINGLE_IMAGE_MODE)
-                .enableRawSizeMask()
-                .build()
-            val segmenter = Segmentation.getClient(opts)
-            val input = InputImage.fromBitmap(src, 0)
-            segmenter.process(input)
-                .addOnSuccessListener { mask ->
-                    val mw = mask.width
-                    val mh = mask.height
-                    val buf: ByteBuffer = mask.buffer
-                    buf.rewind()
-                    val conf = FloatArray(mw * mh)
-                    for (i in conf.indices) conf[i] = buf.float
-
-                    val out = src.copy(Bitmap.Config.ARGB_8888, true)
-                    val ow = out.width
-                    val oh = out.height
-                    val pixels = IntArray(ow * oh)
-                    out.getPixels(pixels, 0, ow, 0, 0, ow, oh)
-
-                    // Bilinear sample segmentation confidence for crisp, smooth hair edges
-                    for (y in 0 until oh) {
-                        val fy = (y.toFloat() / max(1, oh - 1)) * (mh - 1)
-                        val y0 = fy.toInt().coerceIn(0, mh - 1)
-                        val y1 = min(y0 + 1, mh - 1)
-                        val wy = fy - y0
-                        for (x in 0 until ow) {
-                            val fx = (x.toFloat() / max(1, ow - 1)) * (mw - 1)
-                            val x0 = fx.toInt().coerceIn(0, mw - 1)
-                            val x1 = min(x0 + 1, mw - 1)
-                            val wx = fx - x0
-                            val c00 = conf[y0 * mw + x0]
-                            val c10 = conf[y0 * mw + x1]
-                            val c01 = conf[y1 * mw + x0]
-                            val c11 = conf[y1 * mw + x1]
-                            val cTop = c00 + (c10 - c00) * wx
-                            val cBot = c01 + (c11 - c01) * wx
-                            val c = cTop + (cBot - cTop) * wy
-                            // Soft S-curve feathering between 0.30 and 0.72
-                            val alphaF = ((c - 0.30f) / 0.42f).coerceIn(0f, 1f)
-                            val smooth = alphaF * alphaF * (3f - 2f * alphaF)
-                            val px = pixels[y * ow + x]
-                            val origA = (px ushr 24) and 0xFF
-                            val newA = (origA * smooth).toInt().coerceIn(0, 255)
-                            pixels[y * ow + x] = (newA shl 24) or (px and 0x00FFFFFF)
+        segmentPersonMask(src) { mask ->
+            if (mask == null) {
+                onDone(null)
+                return@segmentPersonMask
+            }
+            val out = runCatching {
+                src.copy(Bitmap.Config.ARGB_8888, true).also { cutout ->
+                    val sourceRow = IntArray(src.width)
+                    val maskRow = IntArray(src.width)
+                    val outputRow = IntArray(src.width)
+                    for (y in 0 until src.height) {
+                        src.getPixels(sourceRow, 0, src.width, 0, y, src.width, 1)
+                        mask.getPixels(maskRow, 0, src.width, 0, y, src.width, 1)
+                        for (x in sourceRow.indices) {
+                            val px = sourceRow[x]
+                            val alpha = (maskRow[x] ushr 24) * ((px ushr 24) and 0xff) / 255
+                            outputRow[x] = (alpha shl 24) or (px and 0x00ffffff)
                         }
+                        cutout.setPixels(outputRow, 0, src.width, 0, y, src.width, 1)
                     }
-                    out.setPixels(pixels, 0, ow, 0, 0, ow, oh)
-                    segmenter.close()
-                    onDone(out)
                 }
-                .addOnFailureListener {
-                    segmenter.close()
-                    onDone(null)
-                }
-        }.onFailure { onDone(null) }
+            }.getOrNull()
+            mask.recycle()
+            Handler(Looper.getMainLooper()).post { onDone(out) }
+        }
     }
 
     /** Runs offline OCR (Latin script) on any Bitmap and returns extracted text. */

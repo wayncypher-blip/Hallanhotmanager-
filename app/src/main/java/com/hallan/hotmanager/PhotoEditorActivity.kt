@@ -966,7 +966,7 @@ class PhotoEditorActivity : BaseActivity() {
         val mode = cutoutMode; val sens = cutoutSens; val trim = cutoutEdgeTrim; val feath = cutoutFeather
 
         fun applyExtractedMask(maskAlpha: Bitmap, usedLabel: String) {
-            val cleanBase = BgCutoutEngine.toAlphaMask(maskAlpha)
+            val cleanBase = if (maskAlpha.config == Bitmap.Config.ALPHA_8) maskAlpha else BgCutoutEngine.toAlphaMask(maskAlpha)
             if (cleanBase !== maskAlpha && !maskAlpha.isRecycled) maskAlpha.recycle()
             val refined = if (trim != 0) BgCutoutEngine.adjustMaskEdge(cleanBase, trim, feath) else cleanBase
             canvas.rawMask = cleanBase
@@ -981,33 +981,49 @@ class PhotoEditorActivity : BaseActivity() {
         }
 
         if (mode == BgCutoutEngine.MODE_SMART) {
-            OfflineAi.segmentPersonCutout(bm) { aiCutout ->
-                if (isFinishing || isDestroyed) return@segmentPersonCutout
-                if (aiCutout != null) {
-                    val alpha = BgCutoutEngine.toAlphaMask(aiCutout)
-                    aiCutout.recycle()
-                    val cov = BgCutoutEngine.maskCoverage(alpha)
-                    if (cov in 0.03f..0.96f) {
-                        applyExtractedMask(alpha, "AI Subject Cutout")
-                        return@segmentPersonCutout
+            OfflineAi.segmentPersonMask(bm) { aiMask ->
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) {
+                        aiMask?.recycle()
+                        return@runOnUiThread
                     }
-                    alpha.recycle()
+                    if (aiMask != null && BgCutoutEngine.maskCoverage(aiMask) in 0.03f..0.96f) {
+                        applyExtractedMask(aiMask, "AI Subject Cutout")
+                        return@runOnUiThread
+                    }
+                    aiMask?.recycle()
+                    Thread {
+                        val objMask = BgCutoutEngine.extractMask(bm, BgCutoutEngine.MODE_VIVID, sens, feath)
+                        runOnUiThread {
+                            if (isFinishing || isDestroyed) {
+                                objMask.recycle()
+                                return@runOnUiThread
+                            }
+                            val coverage = BgCutoutEngine.maskCoverage(objMask)
+                            if (coverage !in 0.01f..0.99f) {
+                                objMask.recycle()
+                                toast("Could not find a clear subject. Try Portrait mode or refine with Keep+ / Erase-.")
+                                return@runOnUiThread
+                            }
+                            applyExtractedMask(objMask, "Smart Object Cutout")
+                        }
+                    }.start()
                 }
-                Thread {
-                    val objMask = BgCutoutEngine.extractMask(bm, BgCutoutEngine.MODE_VIVID, sens, feath)
-                    runOnUiThread {
-                        if (isFinishing || isDestroyed) return@runOnUiThread
-                        applyExtractedMask(objMask, "Smart Object Cutout")
-                    }
-                }.start()
             }
             return
         }
 
         Thread {
-            val mask = BgCutoutEngine.extractMask(bm, mode, sens, feath)
+            val mask = runCatching { BgCutoutEngine.extractMask(bm, mode, sens, feath) }.getOrNull()
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (isFinishing || isDestroyed) {
+                    mask?.recycle()
+                    return@runOnUiThread
+                }
+                if (mask == null) {
+                    toast("Background removal failed. Try a smaller photo or another cutout mode.")
+                    return@runOnUiThread
+                }
                 applyExtractedMask(mask, "${BgCutoutEngine.MODE_NAMES.getOrElse(mode) { "Cutout" }} Matte")
             }
         }.start()

@@ -177,8 +177,10 @@ class VideoEditorActivity : BaseActivity() {
     private var durationMs = 1000L
     private var trimStartMs = 0L
     private var trimEndMs = 1000L
-    // 0=Trim, 1=Looks, 2=FX, 3=Adjust, 4=Trans, 5=Subtitles, 6=Text, 7=Motion, 8=Canvas, 9=Audio
+    // 0=Trim, 1=Looks, 2=FX, 3=Adjust, 4=Trans, 5=Subtitles, 6=Text, 7=Motion, 8=Canvas, 9=Audio, 10=Location
     private var activeTab = 0
+    private var videoLocationIdx = 2
+    private var videoCustomBg: Bitmap? = null
 
     // Look & Motion Effects
     private var colorFilterIdx = 0
@@ -345,7 +347,7 @@ class VideoEditorActivity : BaseActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         path = intent.getStringExtra("path") ?: run { finish(); return }
-        activeTab = intent.getIntExtra("tab", 0).coerceIn(0, 9)
+        activeTab = intent.getIntExtra("tab", 0).coerceIn(0, 10)
 
         val root = newRoot(File(path).name, listOf("refresh" to { resetAll() }, "save" to { showExportOptions() }))
         val t = Th.cur
@@ -411,7 +413,8 @@ class VideoEditorActivity : BaseActivity() {
             "font" to "Text",
             "speed" to "Motion",
             "frame" to "Canvas",
-            "music" to "Audio"
+            "music" to "Audio",
+            "backdrop" to "Location"
         )
         tabBar = LinearLayout(this).apply {
             setBackgroundColor(t.bar)
@@ -1250,7 +1253,7 @@ class VideoEditorActivity : BaseActivity() {
             }
 
             // ---------- 9: Audio Mix, Volume, Append Merge & Extract ----------
-            else -> {
+            9 -> {
                 val r = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
                 fun ab(ic: String, lbl: String, col: Int = t.bg, tc: Int = t.text, fn: () -> Unit) = r.addView(LinearLayout(this).apply {
                     gravity = Gravity.CENTER_VERTICAL; background = U.round(context, col, 10)
@@ -1276,6 +1279,48 @@ class VideoEditorActivity : BaseActivity() {
                         origVolume = v / 100f; player?.volume = origVolume
                     })
                 }
+            }
+
+            10 -> {
+                val sceneName = LocationSceneRenderer.LOCATIONS.getOrNull(videoLocationIdx)?.name ?: "London Dusk"
+                panel.addView(U.text(this, "Background replacement · $sceneName", 13f, t.text).apply {
+                    typeface = Fonts.face(Typeface.BOLD)
+                    setPadding(0, 0, 0, U.dp(context, 6))
+                })
+                val actions = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+                fun action(label: String, color: Int = t.accent, onClick: () -> Unit) {
+                    actions.addView(U.text(this, label, 11f, Color.WHITE).apply {
+                        gravity = Gravity.CENTER
+                        typeface = Fonts.face(Typeface.BOLD)
+                        background = U.round(context, color, 9)
+                        setPadding(U.dp(context, 10), U.dp(context, 7), U.dp(context, 10), U.dp(context, 7))
+                        setOnClickListener { onClick() }
+                    }, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = U.dp(context, 6) })
+                }
+                action("Choose Location") {
+                    val choices = LocationSceneRenderer.LOCATIONS.drop(2).map { it.name }.toTypedArray()
+                    AlertDialog.Builder(this@VideoEditorActivity)
+                        .setTitle("Video Background Location")
+                        .setItems(choices) { _, index ->
+                            videoLocationIdx = index + 2
+                            if (videoLocationIdx == LocationSceneRenderer.LOCATIONS.lastIndex && videoCustomBg == null) {
+                                pickVideoCustomBackground()
+                            } else {
+                                renderToolPanel()
+                            }
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+                }
+                action("Choose Photo BG", 0xFFEF5350.toInt()) { pickVideoCustomBackground() }
+                action("Replace in Full Clip", 0xFF00897B.toInt()) { exportVideoWithLocation() }
+                panel.addView(hScroll("vid_location_actions", actions))
+                panel.addView(U.text(
+                    this,
+                    "Exports the selected trimmed clip at 720p/15 fps with original audio. AI segmentation is person-focused; processing can take several minutes. Existing Looks/FX are not included in this export.",
+                    10.5f,
+                    t.sub
+                ).apply { setPadding(0, U.dp(context, 6), 0, 0) })
             }
         }
     }
@@ -1472,6 +1517,20 @@ class VideoEditorActivity : BaseActivity() {
                 }
                 return@Thread
             }
+            if (req == 307) {
+                val bm = runCatching { contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } }.getOrNull()
+                runOnUiThread {
+                    if (bm == null) toast("Could not load background photo")
+                    else {
+                        videoCustomBg?.recycle()
+                        videoCustomBg = bm
+                        videoLocationIdx = LocationSceneRenderer.LOCATIONS.lastIndex
+                        renderToolPanel()
+                        toast("Custom video background selected")
+                    }
+                }
+                return@Thread
+            }
             var name = "media_${System.currentTimeMillis()}"
             contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) name = c.getString(0) ?: name }
             val outDir = File(cacheDir, "mweditor_in").apply { mkdirs() }
@@ -1581,6 +1640,78 @@ class VideoEditorActivity : BaseActivity() {
                 toast("Generated ${subtitles.size} timed caption cues!")
             }
             .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun pickVideoCustomBackground() {
+        startActivityForResult(
+            Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),
+            307
+        )
+    }
+
+    private fun exportVideoWithLocation() {
+        if (exporting) return toast("An export is already in progress")
+        if (videoLocationIdx == LocationSceneRenderer.LOCATIONS.lastIndex && videoCustomBg == null) {
+            pickVideoCustomBackground()
+            return
+        }
+        val source = File(path)
+        if (!source.isFile) return toast("Source video is unavailable")
+        val outDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "MWeditor").apply { mkdirs() }
+        val output = FileOps.unique(outDir, "${source.nameWithoutExtension}_location.mp4")
+        val dialogText = U.text(this, "Preparing video frames…", 13f, Th.cur.text).apply {
+            setPadding(U.dp(context, 20), U.dp(context, 16), U.dp(context, 20), U.dp(context, 16))
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Replacing Video Background")
+            .setView(dialogText)
+            .setCancelable(false)
+            .create()
+        dialog.show()
+        exporting = true
+        val selectedLocation = videoLocationIdx
+        Thread {
+            val result = runCatching {
+                VideoBgExporter.export(
+                    source,
+                    output,
+                    trimStartMs,
+                    trimEndMs,
+                    selectedLocation,
+                    videoCustomBg
+                ) { progress ->
+                    runOnUiThread {
+                        if (dialog.isShowing) dialogText.text = "Rendering replaced video background… $progress%"
+                    }
+                }
+            }
+            runOnUiThread {
+                exporting = false
+                if (dialog.isShowing) dialog.dismiss()
+                if (result.isSuccess) {
+                    MediaScannerConnection.scanFile(this, arrayOf(output.path), arrayOf("video/mp4"), null)
+                    AlertDialog.Builder(this)
+                        .setTitle("Background Replacement Complete")
+                        .setMessage("Saved to Movies/MWeditor/${output.name}")
+                        .setPositiveButton("Done", null)
+                        .setNeutralButton("Share") { _, _ ->
+                            runCatching {
+                                val uri = FileProvider.getUriForFile(this, "$packageName.provider", output)
+                                startActivity(Intent.createChooser(
+                                    Intent(Intent.ACTION_SEND).setType("video/*")
+                                        .putExtra(Intent.EXTRA_STREAM, uri)
+                                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                                    "Share video"
+                                ))
+                            }
+                        }
+                        .show()
+                } else {
+                    output.delete()
+                    toast("Background replacement failed: ${result.exceptionOrNull()?.localizedMessage ?: "video processing error"}")
+                }
+            }
+        }.start()
     }
 
     private fun exportAiThumbnailPng() {

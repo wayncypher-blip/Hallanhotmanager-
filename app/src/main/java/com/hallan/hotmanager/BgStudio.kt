@@ -57,14 +57,14 @@ object BgCutoutEngine {
         val w = mask.width; val h = mask.height
         if (w <= 0 || h <= 0) return 0f
         val step = max(1, min(w, h) / 64)
-        val px = IntArray(w * h)
-        mask.getPixels(px, 0, w, 0, 0, w, h)
+        val row = IntArray(w)
         var fg = 0; var tot = 0
         var y = 0
         while (y < h) {
+            mask.getPixels(row, 0, w, 0, y, w, 1)
             var x = 0
             while (x < w) {
-                if (((px[y * w + x] ushr 24) and 0xFF) > 96) fg++
+                if (((row[x] ushr 24) and 0xFF) > 96) fg++
                 tot++
                 x += step
             }
