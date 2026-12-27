@@ -171,7 +171,7 @@ class MainActivity : BaseActivity() {
         contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0)?.takeIf { it.isNotBlank() }?.let { name = it }
         }
-        val clean = name.replace(Regex("[^A-Za-z0-9._()\- ]"), "_")
+        val clean = name.replace(Regex("[^A-Za-z0-9._() -]"), "_")
         val dir = File(cacheDir, "incoming").apply { mkdirs() }
         val dst = FileOps.unique(dir, clean)
         contentResolver.openInputStream(uri)?.use { inp -> dst.outputStream().use { out -> inp.copyTo(out) } } ?: return null

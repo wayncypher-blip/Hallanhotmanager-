@@ -296,18 +296,20 @@ object FileOps {
         false
     }
 
-    private fun tryChannelTransfer(inCh: FileChannel, outCh: FileChannel, size: Long, cb: Cb): Boolean = try {
-        var pos = 0L
-        while (pos < size) {
-            val step = minOf(1024L * 1024L, size - pos)
-            val n = inCh.transferTo(pos, step, outCh)
-            if (n <= 0L) return pos == size
-            pos += n
-            if (!cb.onBytes(n)) return false
+    private fun tryChannelTransfer(inCh: FileChannel, outCh: FileChannel, size: Long, cb: Cb): Boolean {
+        return try {
+            var pos = 0L
+            while (pos < size) {
+                val step = minOf(1024L * 1024L, size - pos)
+                val n = inCh.transferTo(pos, step, outCh)
+                if (n <= 0L) return pos == size
+                pos += n
+                if (!cb.onBytes(n)) return false
+            }
+            true
+        } catch (_: Exception) {
+            false
         }
-        true
-    } catch (_: Exception) {
-        false
     }
 
     fun copyTree(src: File, dst: File, cb: Cb, replace: Boolean = false): Boolean {

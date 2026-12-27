@@ -44,7 +44,6 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.audio.SpeedProvider
 import androidx.media3.effect.Brightness
-import androidx.media3.effect.CanvasOverlay
 import androidx.media3.effect.Contrast
 import androidx.media3.effect.GaussianBlur
 import androidx.media3.effect.HslAdjustment
@@ -891,20 +890,6 @@ class VideoEditorActivity : BaseActivity() {
             }
             if (exportTargetHeight > 0) fx.add(Presentation.createForHeight(exportTargetHeight))
 
-            val hasCanvasBurn = subtitles.isNotEmpty() || titleText.isNotEmpty() ||
-                pipLogoBmp != null || beatBpm > 0 ||
-                motionFxIdx in listOf(2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15) || adjVignette > 0.02f ||
-                transIntro in listOf(1, 4, 5, 6, 7, 8, 9) || transOutro in listOf(1, 4, 5, 6, 7, 8, 9)
-            if (hasCanvasBurn) {
-                val clipLenMs = max(1L, trimEndMs - trimStartMs)
-                val overlay = object : CanvasOverlay(true) {
-                    override fun onDraw(canvas: Canvas, presentationTimeUs: Long) {
-                        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
-                        drawOverlaysToCanvas(canvas, canvas.width.toFloat(), canvas.height.toFloat(), presentationTimeUs / 1000L, clipLenMs, isExport = true)
-                    }
-                }
-                fx.add(OverlayEffect(listOf(overlay)))
-            }
         } else if (fx.isEmpty()) {
             // Keep PreviewingVideoGraph active from initialization so future taps apply instantly
             fx.add(RgbAdjustment.Builder().build())
@@ -1772,19 +1757,6 @@ class VideoEditorActivity : BaseActivity() {
                         return m
                     }
                 })
-                if (transJoin == 1 || transJoin == 4) {
-                    val col = if (transJoin == 4) 255 else 0
-                    val joinOv = object : CanvasOverlay(true) {
-                        override fun onDraw(canvas: Canvas, presentationTimeUs: Long) {
-                            canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
-                            if (presentationTimeUs < jDurUs) {
-                                val a = ((1f - presentationTimeUs.toFloat() / jDurUs) * 255).toInt().coerceIn(0, 255)
-                                canvas.drawColor(Color.argb(a, col, col, col))
-                            }
-                        }
-                    }
-                    joinFx.add(OverlayEffect(listOf(joinOv)))
-                }
             }
             seqItems.add(EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(File(mp))))
                 .setRemoveAudio(muted)

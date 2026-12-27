@@ -72,7 +72,7 @@ class ExifCleanerActivity : BaseActivity() {
             adapter = this@ExifCleanerActivity.adapter
             setOnItemClickListener { _, _, pos, _ ->
                 items[pos].selected = !items[pos].selected
-                adapter.notifyDataSetChanged()
+                listView.invalidateViews()
             }
             setOnItemLongClickListener { _, _, pos, _ ->
                 showInspectDialog(items[pos])

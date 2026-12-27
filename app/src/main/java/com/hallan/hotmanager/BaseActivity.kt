@@ -1,6 +1,7 @@
 package com.hallan.hotmanager
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -12,6 +13,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
 open class BaseActivity : Activity() {
+    protected val context: Context get() = this
     private var themeIdx = -1
     private var fontIdx = -1
     private var uiScaleSig = ""

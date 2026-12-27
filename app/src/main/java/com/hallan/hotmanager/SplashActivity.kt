@@ -221,9 +221,7 @@ class SplashActivity : Activity() {
         Thread {
             val root = Environment.getExternalStorageDirectory().path
             runCatching {
-                Scan.preloadAll(root) { pct, msg ->
-                    ui.post { setProgress(pct, msg) }
-                }
+                Scan.warmAsync(this@SplashActivity) { ui.post { setProgress(100, "Ready") } }
             }
             ui.post {
                 setProgress(100, "Ready")

@@ -14,6 +14,7 @@ import androidx.core.graphics.PathParser
  * actions crisp and always visible on any theme.
  */
 object Icons {
+    val paths: Set<String> get() = data.keys
     // "F:" prefix = filled shape, otherwise stroked outline.
     val data: Map<String, String> = linkedMapOf(
         "back" to "M15 5l-7 7 7 7",

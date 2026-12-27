@@ -325,8 +325,8 @@ class MwcUdpTunnel(private val vpn: VpnService) {
         upstreamSocket = upstream
         running = true
 
-        @Volatile var lastClientAddr: InetAddress? = null
-        @Volatile var lastClientPort = 0
+        var lastClientAddr: InetAddress? = null
+        var lastClientPort = 0
 
         MwcVpnEngine.addLog("UDP Tunnel", "INFO", "UDP relay 127.0.0.1:$localPort <-> $host:$remotePort active")
 
@@ -382,7 +382,7 @@ class MwcUdpTunnel(private val vpn: VpnService) {
                 byteArrayOf(
                     0x12, 0x34, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                     0x01, 'a'.code.toByte(), 0x0c,
-                    'r'.code.toByte(), 'o'.code.toByte(), 'o'.code.toByte(), 't'.code.toByte(), '-',
+                    'r'.code.toByte(), 'o'.code.toByte(), 'o'.code.toByte(), 't'.code.toByte(), 0x2d,
                     's'.code.toByte(), 'e'.code.toByte(), 'r'.code.toByte(), 'v'.code.toByte(), 'e'.code.toByte(),
                     'r'.code.toByte(), 's'.code.toByte(), 0x03,
                     'n'.code.toByte(), 'e'.code.toByte(), 't'.code.toByte(), 0x00,

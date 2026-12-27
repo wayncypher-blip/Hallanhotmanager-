@@ -8,7 +8,7 @@ import com.jcraft.jsch.ChannelSftp
 import com.jcraft.jsch.HostKey
 import com.jcraft.jsch.HostKeyRepository
 import com.jcraft.jsch.JSch
-import com.jcraft.jsch.Session
+import com.jcraft.jsch.Session as JschSession
 import com.jcraft.jsch.UserInfo
 import java.net.URLDecoder
 import java.security.MessageDigest
@@ -38,7 +38,7 @@ import com.hierynomus.smbj.SMBClient
 import com.hierynomus.smbj.SmbConfig
 import com.hierynomus.smbj.auth.AuthenticationContext
 import com.hierynomus.smbj.connection.Connection
-import com.hierynomus.smbj.session.Session
+import com.hierynomus.smbj.session.Session as SmbSession
 import com.hierynomus.smbj.share.DiskShare
 import java.util.EnumSet
 import java.util.concurrent.TimeUnit
@@ -317,7 +317,7 @@ private class TofuHostKeyRepo(private val ctx: Context) : HostKeyRepository {
 }
 
 class SftpFs(private val p: Profile, private val ctx: Context? = null) : RemoteFs {
-    private var session: Session? = null
+    private var session: JschSession? = null
     private var ch: ChannelSftp? = null
     override val rootId: String = p.path.ifEmpty { "." }
 
@@ -794,7 +794,7 @@ class SmbFs(private val p: Profile) : RemoteFs {
         .build()
     private val client = SMBClient(cfg)
     private var conn: Connection? = null
-    private var session: Session? = null
+    private var session: SmbSession? = null
     private var disk: DiskShare? = null
 
     private fun ensure(): DiskShare {

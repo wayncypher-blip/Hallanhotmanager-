@@ -246,7 +246,9 @@ class RemoteActivity : BaseActivity() {
             }
             .addOnFailureListener { e ->
                 val codeMsg = if (e is ApiException) " (Code ${e.statusCode})" else ""
-                showAuthHelp("Google authorization failed$codeMsg: ${e.message ?: "check Google Cloud Android OAuth client / SHA-1"}.\n\nTry "Sign in with Google Account" or "Open via Google Drive App" below.")
+                showAuthHelp("""Google authorization failed$codeMsg: ${e.message ?: "check Google Cloud Android OAuth client / SHA-1"}.
+
+Try "Sign in with Google Account" or "Open via Google Drive App" below.""")
             }
     }
 
@@ -275,7 +277,9 @@ class RemoteActivity : BaseActivity() {
                 }
             } catch (e: Exception) {
                 runOnUiThread {
-                    showAuthHelp("Could not get Drive token for ${acct.name}: ${e.message ?: "OAuth client not registered for this APK SHA-1"}.\n\nYou can use "Open via Google Drive App" below without registering an OAuth client.")
+                    showAuthHelp("""Could not get Drive token for ${acct.name}: ${e.message ?: "OAuth client not registered for this APK SHA-1"}.
+
+You can use "Open via Google Drive App" below without registering an OAuth client.""")
                 }
             }
         }.start()
