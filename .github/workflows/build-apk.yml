@@ -56,6 +56,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+          cache: false
+
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -75,9 +81,7 @@ jobs:
             "$SDKMGR" --install               "platforms;android-35"               "build-tools;35.0.0"               "ndk;26.1.10909125"               "cmake;3.22.1"
           fi
 
-      - name: Optionally download libv2ray.aar for embedded Xray tunnel
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_libv2ray }}
-        continue-on-error: true
+      - name: Download libv2ray.aar for embedded Xray tunnel
         run: |
           LIBS_DIR="${{ steps.proj.outputs.dir }}/app/libs"
           mkdir -p "$LIBS_DIR"
@@ -87,8 +91,15 @@ jobs:
             curl -fL --retry 3 -o "$LIBS_DIR/libv2ray.aar" "$AAR_URL"
             ls -lh "$LIBS_DIR/libv2ray.aar"
           else
-            echo "No .aar asset found in latest AndroidLibXrayLite release; continuing without libv2ray.aar"
+            echo "No .aar asset found in latest AndroidLibXrayLite release" >&2
+            exit 1
           fi
+
+      - name: Build tun2socks and DNSTT Android engines
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          bash core/tun2socks/build-android.sh arm64-v8a armeabi-v7a x86_64
+          bash core/dnstt/build-android.sh arm64-v8a armeabi-v7a x86_64
 
       - name: Prepare Release signing keystore
         id: sign

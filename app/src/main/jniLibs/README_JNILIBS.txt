@@ -1,6 +1,6 @@
 Native Tunnel Binaries (Optional)
 ==================================
-Place prebuilt Android native `.so` binaries matching each device ABI into these folders:
+Native engines matching each device ABI are built automatically by GitHub Actions:
 
 - app/src/main/jniLibs/arm64-v8a/libtun2socks.so
 - app/src/main/jniLibs/arm64-v8a/libdnstt.so

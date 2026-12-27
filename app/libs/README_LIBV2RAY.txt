@@ -13,6 +13,10 @@ To activate the native embedded Xray-core tunnel engine inside the APK:
    app/libs/libv2ray.aar
 3. Sync Gradle and rebuild the app in Android Studio.
 
+The GitHub Actions workflow downloads the latest official `libv2ray.aar`
+automatically. It also builds bundled `libtun2socks.so` and `libdnstt.so`
+executables for arm64-v8a, armeabi-v7a, and x86_64.
+
 app/build.gradle.kts is already configured to automatically bundle any
 *.aar and *.jar files placed in app/libs/.
 
